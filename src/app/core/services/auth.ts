@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -35,6 +36,7 @@ function decodeJwt(token: string): Record<string, any> | null {
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private http = inject(HttpClient);
+    private router = inject(Router);
   private base = environment.apiUrl;
 
   token = signal<string | null>(localStorage.getItem('token'));
@@ -53,11 +55,20 @@ export class Auth {
   // Holds email + otp between the OTP page and the reset page (lost on refresh, which is fine)
   resetData: { email: string; otp: string } | null = null;
 
-  constructor() {
-  // A token left over from an old session may be expired: remove it so the app starts logged out
-  if (this.token() && !this.isLoggedIn()) {
-    this.logout();
-  }
+   constructor() {
+    // A token left over from an old session may be expired: remove it so the app starts logged out
+    if (this.token() && !this.isLoggedIn()) {
+      this.logout();
+    }
+
+    // Another tab logged out, or the Back button restored an old frozen copy of this page:
+    // this tab must forget the token too
+    window.addEventListener('storage', e => {
+      if (e.key === 'token') this.syncFromStorage();
+    });
+    window.addEventListener('pageshow', e => {
+      if (e.persisted) this.syncFromStorage();
+    });
   }
   // A method, not a signal, so the expiry time is checked again on every call
   isLoggedIn(): boolean {
@@ -70,6 +81,27 @@ export class Auth {
     localStorage.removeItem('token');
     this.token.set(null);
     this.resetData = null;
+  }
+  
+  // The logout button uses this one: it tells the server to cancel the token, then logs out here
+  signOut() {
+    const token = this.token();
+    if (token) {
+      // The token is added by hand because this URL is not covered by the interceptor.
+      // The result is ignored: logging out here must always happen, even if the server is unreachable.
+      // If your dev's endpoint has another method or path, change this one line.
+      this.http
+        .post(`${this.base}/Logout`, {}, { headers: { Authorization: `Bearer ${token}` } })
+        .subscribe({ error: () => {} });
+    }
+    this.logout();
+  }
+
+  private syncFromStorage() {
+    const stored = localStorage.getItem('token');
+    if (stored === this.token()) return;
+    this.token.set(stored);
+    if (!stored) this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
   register(body: RegisterRequest) {

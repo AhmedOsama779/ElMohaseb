@@ -23,9 +23,10 @@ export class Navbar {
     }
   }
 
-  logout() {
-    this.auth.logout();
+    logout() {
+    this.auth.signOut();
     this.menuOpen.set(false);
-    this.router.navigateByUrl('/home');
+    // replaceUrl removes the page you were on from the history, so Back can't return to it
+    this.router.navigateByUrl('/home', { replaceUrl: true });
   }
 }
