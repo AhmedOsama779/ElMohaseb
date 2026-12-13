@@ -42,7 +42,7 @@ export class CatalogStore {
       switchMap(() =>
         this.http
           .get<ApiResponse<CatalogNode[]> | CatalogNode[]>(
-            `${environment.mainApiUrl}/CategoryService/GetCatalogNodes`
+            `${environment.mainApiUrl}/CategoryService/CatalogNodes`
           )
           .pipe(
             map(res => ({ nodes: Array.isArray(res) ? res : (res.data ?? []), failed: false })),
