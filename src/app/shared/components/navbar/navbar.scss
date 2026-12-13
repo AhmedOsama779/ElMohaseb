@@ -1,41 +1,62 @@
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 
   &__inner {
-  padding: 16px 48px;   // 48px on both sides, adjust to match Figma
-  display: flex;
-  align-items: center;
-  gap: 40px;
-}
-   span.navbar__logo { cursor: default; }
-    &__logo {
+    position: relative;
     display: flex;
     align-items: center;
-
-    img { height: 40px; width: auto; }
+    gap: 32px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 32px;
   }
 
   &__links {
     display: flex;
-    gap: 28px;
+    gap: 6px;
     font-size: 14px;
-    color: var(--color-muted);
+    font-weight: 600;
 
-    a.active,
-    a:hover {
+    a {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      color: var(--color-muted);
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    a:hover,
+    a.active {
       color: var(--color-primary);
+      background: #e8f1f4;
     }
   }
 
-  &__login {
-    margin-inline-start: auto;   // pushes it to the far left in RTL
+  &__end {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-primary);
+    margin-inline-start: auto;   // pushes it to the far left in RTL
+  }
+
+  &__login {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #fff;
+    background: var(--color-primary);
+    border-radius: 8px;
+
+    &:hover { filter: brightness(1.1); }
   }
 
   &__avatar {
@@ -47,19 +68,16 @@
     display: grid;
     place-items: center;
   }
-    &__user {
-    margin-inline-start: auto;
-    position: relative;
-  }
+
+  &__user { position: relative; }
 
   &__user-btn {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 0 16px;
+    padding: 0 8px;
     background: none;
     border: none;
-    border-inline-end: 1px solid var(--color-border);
     font-family: inherit;
     text-align: start;
     cursor: pointer;
@@ -74,7 +92,7 @@
     small { font-size: 11px; color: var(--color-muted); }
   }
 
-   &__menu {
+  &__menu {
     position: absolute;
     inset-inline-start: 0;
     top: calc(100% + 8px);
@@ -103,4 +121,63 @@
 
     a + button { border-top: 1px solid var(--color-border); }
   }
+
+  &__toggle {
+    display: none;
+    padding: 6px;
+    color: var(--color-primary);
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  &__mark { width: 38px; height: 38px; object-fit: contain; }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+
+    strong { font-size: 20px; font-weight: 700; color: var(--color-primary); }
+    small { font-size: 10px; color: var(--color-muted); }
+  }
+
+  &__firm { font-weight: 600; color: var(--color-text) !important; }
+}
+
+@media (max-width: 900px) {
+  .navbar {
+    &__inner { gap: 12px; padding: 10px 16px; }
+    &__toggle { display: inline-flex; }
+    &__user-info { display: none; }
+
+    &__links {
+      display: none;
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      flex-direction: column;
+      gap: 0;
+      padding: 8px 16px 12px;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+
+      &.open { display: flex; }
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .navbar__login { padding: 8px 12px; font-size: 12px; }
+  .brand { min-width: 0; }
+  .brand__text small:not(.brand__firm) { display: none; }
+  .brand__firm { font-size: 9px; }
 }

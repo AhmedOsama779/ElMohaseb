@@ -1,46 +1,63 @@
 <header class="navbar">
   <div class="navbar__inner">
 
-      <a routerLink="/home" class="navbar__logo"><img src="logo-mark.png" alt="المحاسب" /></a>
+    <a routerLink="/home" class="brand" (click)="mobileOpen.set(false)">
+      <img class="brand__mark" src="logo-mark.png" alt="" (error)="hideLogo($event)" />
+      <span class="brand__text">
+        <strong>المحاسب</strong>
+        <small>حلول إدارية ومحاسبية معتمدة</small>
+        <small class="brand__firm">مكتب السيد راضي مراجع شركات محاسبة</small>
+      </span>
+    </a>
 
-    <nav class="navbar__links">
-      <a routerLink="/about" routerLinkActive="active">عن المحاسب / التواصل</a>
+    <nav class="navbar__links" [class.open]="mobileOpen()">
+      <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="mobileOpen.set(false)">الرئيسية</a>
+      <a routerLink="/home" fragment="services" (click)="mobileOpen.set(false)">الخدمات</a>
+      @if (auth.user()) {
+        <a routerLink="/orders" routerLinkActive="active" (click)="mobileOpen.set(false)">طلباتي</a>
+      }
+      <a routerLink="/about" routerLinkActive="active" (click)="mobileOpen.set(false)">تواصل معنا</a>
     </nav>
 
-    @if (auth.user(); as user) {
-      <div class="navbar__user">
-        <button type="button" class="navbar__user-btn" (click)="menuOpen.set(!menuOpen())">
-          <span class="navbar__user-info">
-            <strong>{{ user.name }}</strong>
-            <small dir="ltr">{{ user.email }}</small>
-          </span>
-          <span class="navbar__avatar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-            </svg>
-          </span>
-        </button>
+    <div class="navbar__end">
+      @if (auth.user(); as user) {
+        <div class="navbar__user">
+          <button type="button" class="navbar__user-btn" (click)="menuOpen.set(!menuOpen())">
+            <span class="navbar__user-info">
+              <strong>{{ user.name }}</strong>
+              <small dir="ltr">{{ user.email }}</small>
+            </span>
+            <span class="navbar__avatar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+              </svg>
+            </span>
+          </button>
 
-        @if (menuOpen()) {
-          <div class="navbar__menu">
-            <!-- TODO: real label and route once the page is decided -->
-           <a routerLink="/orders" (click)="menuOpen.set(false)">طلباتي</a>
-            <button type="button" (click)="logout()">تسجيل الخروج</button>
-          </div>
-        }
-      </div>
-    } @else {
-      <a routerLink="/login" class="navbar__login">
-        تسجيل الدخول
-        <span class="navbar__avatar">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          @if (menuOpen()) {
+            <div class="navbar__menu">
+              <a routerLink="/orders" (click)="menuOpen.set(false)">طلباتي</a>
+              <button type="button" (click)="logout()">تسجيل الخروج</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <a routerLink="/login" class="navbar__login">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="8" r="4" />
             <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
           </svg>
-        </span>
-      </a>
-    }
+          تسجيل الدخول
+        </a>
+      }
+
+      <button type="button" class="navbar__toggle" (click)="mobileOpen.set(!mobileOpen())" aria-label="القائمة" [attr.aria-expanded]="mobileOpen()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
 
   </div>
 </header>

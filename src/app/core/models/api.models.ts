@@ -120,6 +120,7 @@ export interface ContactPhone {
 }
 
 export interface ContactLocation {
+  id?: number;
   locationName: string;
   address: string;
   mapUrl: string | null;

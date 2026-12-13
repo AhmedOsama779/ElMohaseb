@@ -1,0 +1,39 @@
+<section class="steps">
+  <div class="steps__wrap">
+
+    <div class="steps__head">
+      <span class="steps__chip">دليل الاستخدام السريع</span>
+      <h2>كيفية استخدام منصة المحاسب وإنجاز معاملتك</h2>
+      <p>أربع خطوات مبسطة تفصلك عن تأسيس شركتك أو إنهاء معاملاتك الضريبية والإدارية بكل احترافية وأمان قانوني.</p>
+    </div>
+
+    <div class="steps__grid">
+      @for (step of steps; track step.no) {
+        <article class="step" [class]="'step step--' + step.tone">
+          <div class="step__top">
+            <span class="step__badge">خطوة {{ step.no }}</span>
+            <span class="step__icon" aria-hidden="true">
+              @switch (step.no) {
+                @case ('01') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.5-4.5" /></svg>
+                }
+                @case ('02') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" /><path d="M12 17v-6M9 14l3-3 3 3" /></svg>
+                }
+                @case ('03') {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></svg>
+                }
+                @default {
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>
+                }
+              }
+            </span>
+          </div>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </article>
+      }
+    </div>
+
+  </div>
+</section>

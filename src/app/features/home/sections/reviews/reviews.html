@@ -1,0 +1,111 @@
+<section class="reviews">
+  <div class="reviews__wrap">
+
+    <div class="reviews__head">
+      <span class="reviews__chip">شاركنا رأيك وتقييمك</span>
+      <h2>قيّم تجربة الخدمة ومقرات مكتب المحاسب</h2>
+      <p>ملاحظاتكم وانطباعاتكم عن التعامل معنا تتيح لنا التطوير الدائم وتقديم أفضل خدمة قانونية ومحاسبية تليق بتطلعاتكم.</p>
+    </div>
+
+    <div class="card">
+      <div class="card__head">
+        <span class="card__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4V5z" /><path d="M8 9h8M8 12h5" /></svg>
+        </span>
+        <div class="card__title">
+          <strong>نموذج إضافة التقييم</strong>
+          <small>تقييم يخص الخدمة الإلكترونية أو زيارة أحد مقراتنا</small>
+        </div>
+        <span class="card__tag">تقييم مباشر</span>
+      </div>
+
+      @if (sent()) {
+        <div class="done" role="status">
+          <strong>شكرًا لك! تم إرسال تقييمك بنجاح.</strong>
+          <p>نراجع كافة التقييمات بكل عناية واهتمام.</p>
+          <button type="button" class="send" (click)="another()">إضافة تقييم آخر</button>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+          <div class="f">
+            <label for="rv-target">جهة أو جانب التقييم <em>*</em></label>
+            <select id="rv-target" formControlName="target" [class.invalid]="form.controls.target.touched && form.controls.target.invalid">
+              <option value="" disabled>اختر الخدمة أو الفرع المراد تقييمه...</option>
+              @if (branches().length) {
+                <optgroup label="الفروع">
+                  @for (b of branches(); track b.id) {
+                    <option [value]="'l:' + b.id">{{ b.locationName }}</option>
+                  }
+                </optgroup>
+              }
+              @if (services().length) {
+                <optgroup label="الخدمات">
+                  @for (s of services(); track s.id) {
+                    <option [value]="'s:' + s.id">{{ s.name }}</option>
+                  }
+                </optgroup>
+              }
+            </select>
+            @if (form.controls.target.touched && form.controls.target.invalid) {
+              <span class="err">اختر الخدمة أو الفرع</span>
+            }
+          </div>
+
+          <div class="f">
+            <span class="lbl">مستوى رضاك عن التعامل <em>*</em></span>
+            <div class="rate">
+              <div class="stars" role="group" aria-label="التقييم من 5 نجوم">
+                @for (star of stars; track star) {
+                  <button type="button" class="star" (click)="pick($event, star)" [attr.aria-label]="star + ' من 5'">
+                    <span class="star__base">★</span>
+                    <span class="star__fill" [style.width.%]="fill(star)">★</span>
+                  </button>
+                }
+              </div>
+              <span class="rate__label">{{ rateLabel() }}</span>
+            </div>
+            @if (form.touched && rate() < 0.5) {
+              <span class="err">اختر عدد النجوم</span>
+            }
+          </div>
+
+          <div class="two">
+            <div class="f">
+              <label for="rv-name">الاسم الكريم <em>*</em></label>
+              <input id="rv-name" formControlName="customerName" placeholder="مثال: محمد عبد الرحمن" [class.invalid]="form.controls.customerName.touched && form.controls.customerName.invalid" />
+              @if (form.controls.customerName.touched && form.controls.customerName.invalid) {
+                <span class="err">أدخل اسمك</span>
+              }
+            </div>
+            <div class="f">
+              <label for="rv-company">اسم الشركة أو المنشأة</label>
+              <input id="rv-company" formControlName="companyName" placeholder="مثال: شركة النماء للحلول الرقمية" />
+            </div>
+          </div>
+
+          <div class="f">
+            <label for="rv-comment">تفاصيل رأيك وملاحظاتك <em>*</em></label>
+            <textarea id="rv-comment" rows="5" formControlName="comment" placeholder="شاركنا انطباعك حول سرعة إنجاز المعاملة، الدقة المحاسبية، وحسن الاستقبال..." [class.invalid]="form.controls.comment.touched && form.controls.comment.invalid"></textarea>
+            @if (form.controls.comment.touched && form.controls.comment.invalid) {
+              <span class="err">اكتب تفاصيل رأيك (1000 حرف كحد أقصى)</span>
+            }
+          </div>
+
+          @if (error(); as message) {
+            <p class="err err--box" role="alert">{{ message }}</p>
+          }
+
+          <div class="foot">
+            <span class="foot__note">نراجع كافة التقييمات بكل عناية واهتمام</span>
+            <button type="submit" class="send" [disabled]="sending()">
+              {{ sending() ? 'جارٍ الإرسال...' : 'إرسال التقييم' }}
+            </button>
+          </div>
+
+        </form>
+      }
+    </div>
+
+  </div>
+</section>

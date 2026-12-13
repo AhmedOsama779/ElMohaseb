@@ -1,0 +1,61 @@
+<footer class="footer">
+  <div class="footer__inner">
+
+    <div class="footer__col footer__about">
+      <div class="footer__brand">
+        <strong>المحاسب</strong>
+        <small>حلول وخدمات الأعمال والمالية</small>
+        <small class="footer__firm">مكتب السيد راضي مراجع شركات محاسبة</small>
+      </div>
+      <p>
+        المنصة الشاملة لتأسيس الشركات، والاستشارات الضريبية والمحاسبية المعتمدة، وإدارة كافة المعاملات
+        الحكومية بأعلى معايير الدقة والالتزام المؤسسي.
+      </p>
+    </div>
+
+    @if (sections().length) {
+      <div class="footer__col">
+        <h3>أقسام الخدمات</h3>
+        <ul>
+          @for (name of sections(); track name) {
+            <li><a routerLink="/home" fragment="services">{{ name }}</a></li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="footer__col">
+      <h3>روابط المنصة</h3>
+      <ul>
+        <li><a routerLink="/home">الرئيسية</a></li>
+        <li><a routerLink="/orders">طلباتي ومتابعة المعاملات</a></li>
+        <li><a routerLink="/about">تواصل معنا</a></li>
+      </ul>
+    </div>
+
+    @if (contact(); as c) {
+      <div class="footer__col">
+        <h3>تواصل معنا مباشرة</h3>
+        <ul class="footer__contact">
+          @for (p of c.phones; track $index) {
+            <li><span dir="ltr">{{ p.phone }}</span></li>
+          }
+          @if (c.email) {
+            <li><span dir="ltr">{{ c.email }}</span></li>
+          }
+          @if (address(); as a) {
+            <li>{{ a }}</li>
+          }
+          @if (hours(); as h) {
+            <li>{{ h }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+  </div>
+
+  <div class="footer__bottom">
+    <span>© {{ year }} منصة المحاسب. جميع الحقوق محفوظة.</span>
+  </div>
+</footer>

@@ -14,18 +14,26 @@ export class Navbar {
   private router = inject(Router);
   private el = inject(ElementRef<HTMLElement>);
 
-  menuOpen = signal(false);
+  menuOpen = signal(false);     // the user menu
+  mobileOpen = signal(false);   // the links menu on phones
 
-  // Close the menu when the user clicks anywhere outside the navbar
+  // Close the menus when the user clicks anywhere outside the navbar
   onDocumentClick(event: MouseEvent) {
     if (!this.el.nativeElement.contains(event.target as Node)) {
       this.menuOpen.set(false);
+      this.mobileOpen.set(false);
     }
   }
 
-    logout() {
+  // If the logo file is missing, hide the broken image icon
+  hideLogo(event: Event) {
+    (event.target as HTMLElement).style.display = 'none';
+  }
+
+  logout() {
     this.auth.signOut();
     this.menuOpen.set(false);
+    this.mobileOpen.set(false);
     // replaceUrl removes the page you were on from the history, so Back can't return to it
     this.router.navigateByUrl('/home', { replaceUrl: true });
   }

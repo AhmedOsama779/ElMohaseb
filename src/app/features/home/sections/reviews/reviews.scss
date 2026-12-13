@@ -1,0 +1,170 @@
+.reviews {
+  padding: 48px 0 56px;
+  background: #fff;
+  border-top: 1px solid var(--color-border);
+
+  &__wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  &__head {
+    margin-bottom: 28px;
+    text-align: center;
+
+    h2 { margin: 10px 0 8px; font-size: 26px; font-weight: 700; }
+    p { max-width: 560px; margin: 0 auto; font-size: 13px; line-height: 1.9; color: var(--color-muted); }
+  }
+
+  &__chip {
+    display: inline-block;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-primary);
+    background: #dff0f5;
+    border-radius: 999px;
+  }
+}
+
+.card {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #eef1f4;
+  }
+
+  &__icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: #fff;
+    background: var(--color-primary);
+    border-radius: 10px;
+  }
+
+  &__title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    strong { font-size: 15px; }
+    small { font-size: 11px; color: var(--color-muted); }
+  }
+
+  &__tag { padding: 3px 10px; font-size: 10px; font-weight: 600; color: var(--color-primary); background: #dff0f5; border-radius: 999px; }
+}
+
+.f {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+
+  label, .lbl { font-size: 12px; font-weight: 700; }
+  em { font-style: normal; color: #d92d20; }
+
+  select,
+  input,
+  textarea {
+    width: 100%;
+    padding: 11px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    &:focus { outline: none; border-color: var(--color-primary); }
+    &.invalid { border-color: #d92d20; }
+  }
+
+  textarea { resize: vertical; line-height: 1.8; }
+}
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.err { font-size: 11px; color: #d92d20; }
+.err--box { margin-bottom: 14px; padding: 10px 12px; background: #fef3f2; border-radius: 8px; }
+
+.rate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #f3f6f8;
+  border-radius: 10px;
+
+  &__label { font-size: 12px; font-weight: 700; color: var(--color-primary); }
+}
+
+.stars { display: flex; gap: 4px; }
+
+.star {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 28px;
+  line-height: 30px;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &__base { color: #cfd6db; }
+
+  // The gold copy sits on top and is cut at 0, 50 or 100% of the width, starting from the start side
+  &__fill {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #f5a623;
+  }
+
+  &:focus-visible { outline: 2px solid var(--color-primary); border-radius: 4px; }
+}
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.foot__note { font-size: 11px; color: var(--color-muted); }
+
+.send {
+  padding: 10px 22px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-primary);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover { filter: brightness(1.1); }
+  &:disabled { opacity: 0.6; cursor: default; }
+}
+
+.done {
+  padding: 28px 8px;
+  text-align: center;
+
+  strong { display: block; margin-bottom: 6px; font-size: 16px; color: var(--color-primary); }
+  p { margin-bottom: 16px; font-size: 12px; color: var(--color-muted); }
+}
+
+@media (max-width: 540px) {
+  .two { grid-template-columns: 1fr; }
+  .reviews__head h2 { font-size: 21px; }
+  .rate { flex-direction: column; align-items: flex-start; }
+}

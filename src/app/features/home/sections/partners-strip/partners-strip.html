@@ -1,0 +1,58 @@
+@if (clients().length) {
+  <section class="partners">
+    <div class="partners__wrap">
+
+      <div class="partners__head">
+        <div class="partners__title">
+          <i class="partners__dot"></i>
+          <h2>شركاء النجاح والهيئات المعتمدة</h2>
+          <span class="partners__sub">| موثوقون لدى رواد الأعمال والشركات الكبرى</span>
+        </div>
+        <span class="partners__badge">تكامل مؤسسي معتمد</span>
+      </div>
+
+      <div
+        class="slider"
+        (mouseenter)="paused.set(true)"
+        (mouseleave)="paused.set(false)"
+        (focusin)="paused.set(true)"
+        (focusout)="paused.set(false)"
+      >
+        <div class="slider__track" [style.transform]="trackTransform()" [style.--per-view]="perView()">
+          @for (client of clients(); track client.id) {
+            <div class="slide">
+              <article class="partner">
+                <div class="partner__logo">
+                  @if (isBroken(client.id)) {
+                    <span class="partner__initial">{{ client.name.charAt(0) }}</span>
+                  } @else {
+                    <img [src]="toProxyUrl(client.url)" [alt]="client.name" loading="lazy" (error)="markBroken(client.id)" />
+                  }
+                </div>
+                <div class="partner__text">
+                  <strong>{{ client.name }}</strong>
+                  <small>{{ client.description }}</small>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (canSlide()) {
+        <div class="partners__dots">
+          @for (i of dots(); track i) {
+            <button
+              type="button"
+              class="partners__dot-btn"
+              [class.active]="i === page()"
+              (click)="goTo(i)"
+              [attr.aria-label]="'المجموعة ' + (i + 1)"
+            ></button>
+          }
+        </div>
+      }
+
+    </div>
+  </section>
+}

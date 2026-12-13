@@ -1,0 +1,84 @@
+<section id="services" class="dir">
+  <div class="dir__wrap">
+
+    <div class="dir__head">
+      <div>
+        <span class="dir__chip">دليل وتصنيفات الخدمات الشامل</span>
+        <h2>دليل الخدمات</h2>
+      </div>
+
+      @if (rows().length) {
+        <div class="dir__tools">
+          <button type="button" (click)="expandAll()">توسيع كافة الفروع</button>
+          <button type="button" (click)="collapseAll()">طي الكل</button>
+        </div>
+      }
+    </div>
+
+    @if (store.loading()) {
+      <p class="dir__state">جارٍ تحميل الخدمات...</p>
+    } @else if (store.failed()) {
+      <div class="dir__state">
+        <p>تعذر تحميل الخدمات، حاول مرة أخرى.</p>
+        <button type="button" class="dir__retry" (click)="store.reload()">إعادة المحاولة</button>
+      </div>
+    } @else if (!rows().length) {
+      <p class="dir__state">لا توجد خدمات متاحة حاليًا.</p>
+    } @else {
+      <div class="dir__list">
+        @for (row of rows(); track row.node.id) {
+          <div class="node" [class.node--nested]="row.depth > 0" [style.--depth]="row.depth">
+
+            @if (row.isCategory) {
+              <button
+                type="button"
+                class="cat"
+                [class.cat--top]="row.depth === 0"
+                [attr.aria-expanded]="row.open"
+                (click)="toggle(row.node.id)"
+              >
+                <span class="cat__icon">
+                  @if (row.node.iconUrl) {
+                    <img [src]="toProxyUrl(row.node.iconUrl)" alt="" loading="lazy" (error)="hideImage($event)" />
+                  }
+                </span>
+                <span class="cat__text">
+                  <strong>{{ row.node.name }}</strong>
+                  @if (row.node.description) {
+                    <small>{{ row.node.description }}</small>
+                  }
+                </span>
+                <svg class="cat__chevron" [class.open]="row.open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+            } @else {
+              <article class="svc">
+                <div class="svc__img">
+                  @if (row.node.iconUrl) {
+                    <img [src]="toProxyUrl(row.node.iconUrl)" [alt]="row.node.name" loading="lazy" (error)="hideImage($event)" />
+                  }
+                </div>
+                <div class="svc__text">
+                  <strong>{{ row.node.name }}</strong>
+                  @if (row.node.description) {
+                    <small>{{ row.node.description }}</small>
+                  }
+                </div>
+                <div class="svc__action">
+                  @if (row.node.price != null) {
+                    <span class="svc__label">السعر التقديري</span>
+                    <span class="svc__price">{{ row.node.price | number: '1.0-0' }} ج.م</span>
+                  }
+                  <button type="button" class="svc__btn" (click)="requestService(row.node)">طلب الخدمة ←</button>
+                </div>
+              </article>
+            }
+
+          </div>
+        }
+      </div>
+    }
+
+  </div>
+</section>
