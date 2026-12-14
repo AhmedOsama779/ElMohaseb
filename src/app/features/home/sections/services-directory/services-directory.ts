@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { CatalogNode } from '../../../../core/models/catalog.models';
 import { Auth } from '../../../../core/services/auth';
@@ -16,7 +16,7 @@ interface Row {
 
 @Component({
   selector: 'app-services-directory',
-  imports: [DecimalPipe, RouterLink],
+  imports: [DecimalPipe],
   templateUrl: './services-directory.html',
   styleUrl: './services-directory.scss',
 })
@@ -30,7 +30,8 @@ export class ServicesDirectory {
 
   // Flat list of what is visible right now: children only appear under open categories
   rows = computed(() => {
-    const open = this.expanded();
+    // Visitors who are not logged in only ever see the main categories, never what is inside them
+    const open: ReadonlySet<number> = this.auth.isLoggedIn() ? this.expanded() : new Set<number>();
     const result: Row[] = [];
     const walk = (nodes: CatalogNode[], depth: number) => {
       for (const node of nodes) {
@@ -48,7 +49,7 @@ export class ServicesDirectory {
     // When the tree first arrives, open the first main category so the page doesn't look empty
     effect(() => {
       const tree = this.store.tree();
-      if (!this.started && tree.length) {
+      if (!this.started && tree.length && this.auth.isLoggedIn()) {
         this.started = true;
         this.expanded.set(new Set([tree[0].id]));
       }
@@ -56,16 +57,18 @@ export class ServicesDirectory {
   }
 
   toggle(id: number) {
+    if (!this.auth.isLoggedIn()) {
+      this.goToLogin();
+      return;
+    }
     const next = new Set(this.expanded());
     if (!next.delete(id)) next.add(id);
     this.expanded.set(next);
   }
 
   expandAll() {
-    // Without an account we don't know the visitor's country, so no prices can be shown:
-    // send them to the login page and bring them back to this section afterwards
     if (!this.auth.isLoggedIn()) {
-      this.router.navigate(['/login'], { queryParams: { returnUrl: '/home#services' } });
+      this.goToLogin();
       return;
     }
 
@@ -80,6 +83,12 @@ export class ServicesDirectory {
     };
     walk(this.store.tree());
     this.expanded.set(ids);
+  }
+
+  // Without an account we don't know the visitor's country, so the services (and their prices) stay hidden:
+  // send them to the login page and bring them back to this section afterwards
+  private goToLogin() {
+    this.router.navigate(['/login'], { queryParams: { returnUrl: '/home#services' } });
   }
 
   collapseAll() {

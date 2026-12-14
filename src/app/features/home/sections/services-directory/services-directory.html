@@ -10,7 +10,9 @@
       @if (rows().length) {
         <div class="dir__tools">
           <button type="button" (click)="expandAll()">توسيع كافة الفروع</button>
-          <button type="button" (click)="collapseAll()">طي الكل</button>
+          @if (auth.isLoggedIn()) {
+            <button type="button" (click)="collapseAll()">طي الكل</button>
+          }
         </div>
       }
     </div>
@@ -66,11 +68,9 @@
                   }
                 </div>
                 <div class="svc__action">
-                  @if (row.node.price != null) {
+                     @if (row.node.price != null) {
                     <span class="svc__label">السعر التقديري</span>
                     <span class="svc__price">{{ row.node.price | number: '1.0-2' }} {{ row.node.currency }}</span>
-                  } @else if (!auth.isLoggedIn()) {
-                    <a class="svc__login" routerLink="/login" [queryParams]="{ returnUrl: '/home#services' }">سجّل الدخول لعرض السعر</a>
                   }
                   <button type="button" class="svc__btn" (click)="requestService(row.node)">طلب الخدمة ←</button>
                 </div>

@@ -1,0 +1,31 @@
+<div class="menu">
+  @if (store.loading()) {
+    <p class="menu__state">جارٍ تحميل الخدمات...</p>
+  } @else if (store.failed()) {
+    <p class="menu__state">تعذر تحميل الخدمات</p>
+  } @else if (!rows().length) {
+    <p class="menu__state">لا توجد خدمات متاحة حاليًا</p>
+  } @else {
+    <ul class="menu__list">
+      @for (row of rows(); track row.node.id) {
+        <li [style.--depth]="row.depth">
+          @if (row.isCategory) {
+            <button type="button" class="item item--cat" [class.item--top]="row.depth === 0" [attr.aria-expanded]="row.open" (click)="toggle(row.node.id)">
+              <span class="item__name">{{ row.node.name }}</span>
+              <svg class="item__chevron" [class.open]="row.open" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+          } @else {
+            <button type="button" class="item item--svc" (click)="openService(row.node)">
+              <span class="item__name">{{ row.node.name }}</span>
+              @if (row.node.price != null) {
+                <small class="item__price">{{ row.node.price | number: '1.0-2' }} {{ row.node.currency }}</small>
+              }
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>
