@@ -1,8 +1,10 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { environment } from '../../../../../environments/environment';
 import { CatalogNode } from '../../../../core/models/catalog.models';
+import { Auth } from '../../../../core/services/auth';
 import { CatalogStore } from '../../../../core/services/catalog-store';
-import { toProxyUrl } from '../../../../shared/utils/url';
 
 // One visible line of the directory: a category or a service, and how deep it is in the tree
 interface Row {
@@ -14,13 +16,14 @@ interface Row {
 
 @Component({
   selector: 'app-services-directory',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, RouterLink],
   templateUrl: './services-directory.html',
   styleUrl: './services-directory.scss',
 })
 export class ServicesDirectory {
   store = inject(CatalogStore);
-  toProxyUrl = toProxyUrl;
+  auth = inject(Auth);
+  private router = inject(Router);
 
   expanded = signal<ReadonlySet<number>>(new Set());
   private started = false;
@@ -59,6 +62,13 @@ export class ServicesDirectory {
   }
 
   expandAll() {
+    // Without an account we don't know the visitor's country, so no prices can be shown:
+    // send them to the login page and bring them back to this section afterwards
+    if (!this.auth.isLoggedIn()) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/home#services' } });
+      return;
+    }
+
     const ids = new Set<number>();
     const walk = (nodes: CatalogNode[]) => {
       for (const node of nodes) {
@@ -74,6 +84,12 @@ export class ServicesDirectory {
 
   collapseAll() {
     this.expanded.set(new Set());
+  }
+
+  // Built from the id, not from node.iconUrl: that one carries the backend's own address
+  // (for example http://localhost:5148), which does not work on the visitor's computer
+  iconSrc(node: CatalogNode): string {
+    return `${environment.mainApiUrl}/CategoryService/${node.id}/icon`;
   }
 
   hideImage(event: Event) {

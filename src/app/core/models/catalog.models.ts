@@ -7,6 +7,7 @@ export interface CatalogNode {
   isActive: boolean;
   parentId: number | null;
   price?: number | null;       // services only
+  currency?: string | null;    // the currency of the logged-in user's country, e.g. "ج.م"
   iconUrl: string | null;
   children?: CatalogNode[];    // categories only
 }
