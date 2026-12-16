@@ -50,7 +50,9 @@
 }
 
 .slider {
+  position: relative;
   overflow: hidden;
+  overflow: clip;   // stricter: nothing can leak out, not even on iPhones
 
   &__track { display: flex; transition: transform 0.5s ease; }
 }
@@ -59,6 +61,7 @@
 .slide { flex: 0 0 calc(100% / var(--per-view, 4)); padding: 4px 8px; }
 
 .partner {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;

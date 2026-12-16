@@ -137,7 +137,7 @@
 
   &__menu {
     position: absolute;
-    inset-inline-start: 0;
+    inset-inline-end: 0;   // the user button is at the far left: line the menu up with its left edge so it opens towards the screen
     top: calc(100% + 8px);
     min-width: 160px;
     background: var(--color-surface);
@@ -162,7 +162,7 @@
       &:hover { background: var(--color-bg); }
     }
 
-    a + button { border-top: 1px solid var(--color-border); }
+    button + button { border-top: 1px solid var(--color-border); }
   }
 
   &__toggle {
@@ -178,11 +178,23 @@
 
 .brand {
   display: flex;
-  flex-direction: column;
-  line-height: 1.4;
+  align-items: center;
+  gap: 14px;
 
-  strong { font-size: 26px; font-weight: 700; color: var(--color-primary); line-height: 1.2; }
-  small { font-size: 11px; color: var(--color-muted); }
+  &__logo { display: block; height: 50px; width: auto; }
+
+  // the two small lines sit next to the logo, separated by a thin line
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-inline-start: 14px;
+    line-height: 1.5;
+    border-inline-start: 1px solid var(--color-border);
+
+    small { font-size: 11px; color: var(--color-muted); }
+  }
+
   &__firm { font-weight: 700; color: var(--color-text) !important; }
 }
 
@@ -229,10 +241,12 @@
   }
 }
 
+@media (max-width: 700px) {
+  .brand__text { display: none; }
+}
+
 @media (max-width: 560px) {
   .navbar__login { padding: 7px 10px; font-size: 12px; gap: 6px; }
   .navbar__login-icon { display: none; }
-  .brand strong { font-size: 22px; }
-  .brand small:not(.brand__firm) { display: none; }
-  .brand__firm { font-size: 9px; }
+  .brand__logo { height: 42px; }
 }

@@ -1,1 +1,8 @@
-.home { display: block; }
+.home {
+  display: block;
+  overflow-x: hidden;
+}
+
+@supports (overflow: clip) {
+  .home { overflow-x: clip; }
+}

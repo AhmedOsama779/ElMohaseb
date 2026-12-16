@@ -2,9 +2,11 @@
   <div class="navbar__inner">
 
     <a routerLink="/home" class="brand" (click)="closeMenus()">
-      <strong>المحاسب</strong>
-      <small>حلول إدارية ومحاسبية معتمدة</small>
-      <small class="brand__firm">مكتب السيد راضي مراجع شركات محاسبة</small>
+      <img class="brand__logo" src="logo-horizontal.png" alt="المحاسب" />
+      <span class="brand__text">
+        <small>حلول إدارية ومحاسبية معتمدة</small>
+        <small class="brand__firm">مكتب السيد راضي مراجع شركات محاسبة</small>
+      </span>
     </a>
 
     <nav class="navbar__links" [class.open]="mobileOpen()">
@@ -71,7 +73,8 @@
 
           @if (menuOpen()) {
             <div class="navbar__menu">
-              <a routerLink="/orders" (click)="closeMenus()">طلباتي</a>
+              <!-- TODO: the "حسابي الشخصي" page will be created later; for now this only closes the menu -->
+              <button type="button" (click)="closeMenus()">حسابي الشخصي</button>
               <button type="button" (click)="logout()">تسجيل الخروج</button>
             </div>
           }
