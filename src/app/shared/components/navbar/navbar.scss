@@ -12,7 +12,7 @@
     gap: 40px;
     max-width: 1280px;
     margin: 0 auto;
-    padding: 10px 32px;
+    padding: 8px 32px;
   }
 
   &__links {
@@ -27,6 +27,8 @@
     .navbar__link {
       display: inline-flex;
       align-items: center;
+      flex-shrink: 0;
+      white-space: nowrap;
       gap: 7px;
       padding: 8px 2px 6px;
       font-family: inherit;
@@ -165,6 +167,18 @@
     button + button { border-top: 1px solid var(--color-border); }
   }
 
+  &__menu-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+
+    strong { font-size: 13px; }
+    small { font-size: 11px; color: var(--color-muted); overflow-wrap: anywhere; }
+  }
+
   &__toggle {
     display: none;
     padding: 6px;
@@ -178,37 +192,43 @@
 
 .brand {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  flex-shrink: 0;
 
-  &__logo { display: block; height: 50px; width: auto; }
+  &__logo { display: block; height: 44px; width: auto; }
 
-  // the two small lines sit next to the logo, separated by a thin line
+  // the two small lines sit under the logo
   &__text {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding-inline-start: 14px;
-    line-height: 1.5;
-    border-inline-start: 1px solid var(--color-border);
+    line-height: 1.35;
+    white-space: nowrap;
 
-    small { font-size: 11px; color: var(--color-muted); }
+    small { font-size: 10.5px; color: var(--color-muted); }
   }
 
   &__firm { font-weight: 700; color: var(--color-text) !important; }
 }
 
-@media (max-width: 1100px) {
-  .navbar__inner { gap: 20px; }
-  .navbar__links { gap: 14px; font-size: 13px; }
+// Medium screens: show only the avatar (the name is at the top of its menu)
+@media (max-width: 1339px) {
+  .navbar__user-info { display: none; }
 }
 
-@media (max-width: 900px) {
+// Smaller laptops: logo only, and tighter spacing
+@media (max-width: 1239px) {
+  .brand__text { display: none; }
+  .navbar__inner { gap: 24px; }
+  .navbar__links { gap: 12px; font-size: 13px; }
+}
+
+// Tablets and phones: the links move into the menu button
+@media (max-width: 1080px) {
   .navbar {
     &__inner { gap: 12px; padding: 10px 16px; }
     &__toggle { display: inline-flex; }
-    &__user-info { display: none; }
-
     &__links {
       display: none;
       position: absolute;
@@ -239,10 +259,6 @@
       box-shadow: none;
     }
   }
-}
-
-@media (max-width: 700px) {
-  .brand__text { display: none; }
 }
 
 @media (max-width: 560px) {

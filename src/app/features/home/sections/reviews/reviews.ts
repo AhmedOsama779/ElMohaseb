@@ -1,10 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ReviewRequest } from '../../../../core/models/catalog.models';
+import { Auth } from '../../../../core/services/auth';
 import { CatalogStore } from '../../../../core/services/catalog-store';
 import { ContactStore } from '../../../../core/services/contact-store';
 import { Reviews } from '../../../../core/services/reviews';
+
+// What the visitor wrote is kept here while they log in, then put back in the form
+const DRAFT_KEY = 'reviewDraft';
 
 @Component({
   selector: 'app-reviews',
@@ -13,6 +18,8 @@ import { Reviews } from '../../../../core/services/reviews';
   styleUrl: './reviews.scss',
 })
 export class ReviewsSection {
+  auth = inject(Auth);
+  private router = inject(Router);
   private fb = inject(FormBuilder);
   private reviewsApi = inject(Reviews);
   private catalog = inject(CatalogStore);
@@ -23,6 +30,7 @@ export class ReviewsSection {
   sending = signal(false);
   sent = signal(false);
   error = signal<string | null>(null);
+  errorCode = signal<number | null>(null);   // the HTTP status, shown small under the error
 
   form = this.fb.nonNullable.group({
     target: ['', Validators.required],   // "l:3" = branch number 3, "s:5" = service number 5
@@ -44,6 +52,10 @@ export class ReviewsSection {
     return `${word} (${value} من 5)`;
   });
 
+  constructor() {
+    this.restoreDraft();
+  }
+
   // How much of a star is filled: 0, 50 or 100 percent
   fill(star: number): number {
     return Math.max(0, Math.min(1, this.rate() - (star - 1))) * 100;
@@ -64,6 +76,13 @@ export class ReviewsSection {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.rate() < 0.5 || this.sending()) return;
 
+    // Only logged-in users can send a review: keep what they wrote and send them to the login page
+    if (!this.auth.isLoggedIn()) {
+      this.saveDraft();
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/home#reviews' } });
+      return;
+    }
+
     const value = this.form.getRawValue();
     const [kind, id] = value.target.split(':');
     const body: ReviewRequest = {
@@ -78,6 +97,7 @@ export class ReviewsSection {
 
     this.sending.set(true);
     this.error.set(null);
+    this.errorCode.set(null);
     this.reviewsApi.add(body).subscribe({
       next: () => {
         this.sending.set(false);
@@ -85,10 +105,48 @@ export class ReviewsSection {
       },
       error: (err: HttpErrorResponse) => {
         this.sending.set(false);
-        const message = err.error?.message;
-        this.error.set(typeof message === 'string' && message ? message : 'تعذر إرسال التقييم، حاول مرة أخرى');
+        this.errorCode.set(err.status);
+        this.error.set(this.messageFrom(err));
       },
     });
+  }
+
+  // The server's own explanation when it gives one, otherwise a general message
+  private messageFrom(err: HttpErrorResponse): string {
+    const body = err.error;
+    if (typeof body?.message === 'string' && body.message) return body.message;
+    // ASP.NET validation errors look like { errors: { Field: ["..."] } }
+    if (body?.errors && typeof body.errors === 'object') {
+      const list = Object.values(body.errors).flat().filter((x): x is string => typeof x === 'string');
+      if (list.length) return list.join(' - ');
+    }
+    return 'تعذر إرسال التقييم، حاول مرة أخرى';
+  }
+
+  private saveDraft() {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...this.form.getRawValue(), rate: this.rate() }));
+    } catch {
+      // storage can be blocked: the visitor just has to type it again
+    }
+  }
+
+  private restoreDraft() {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(DRAFT_KEY);
+      const draft = JSON.parse(raw);
+      this.form.patchValue({
+        target: draft.target ?? '',
+        customerName: draft.customerName ?? '',
+        companyName: draft.companyName ?? '',
+        comment: draft.comment ?? '',
+      });
+      this.rate.set(Number(draft.rate) || 0);
+    } catch {
+      // a broken draft is simply ignored
+    }
   }
 
   another() {

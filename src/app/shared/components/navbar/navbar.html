@@ -73,6 +73,10 @@
 
           @if (menuOpen()) {
             <div class="navbar__menu">
+              <div class="navbar__menu-head">
+                <strong>{{ user.name }}</strong>
+                <small dir="ltr">{{ user.email }}</small>
+              </div>
               <!-- TODO: the "حسابي الشخصي" page will be created later; for now this only closes the menu -->
               <button type="button" (click)="closeMenus()">حسابي الشخصي</button>
               <button type="button" (click)="logout()">تسجيل الخروج</button>

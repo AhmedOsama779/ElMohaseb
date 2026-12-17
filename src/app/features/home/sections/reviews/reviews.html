@@ -1,4 +1,4 @@
-<section class="reviews">
+<section id="reviews" class="reviews">
   <div class="reviews__wrap">
 
     <div class="reviews__head">
@@ -93,7 +93,16 @@
           </div>
 
           @if (error(); as message) {
-            <p class="err err--box" role="alert">{{ message }}</p>
+            <p class="err err--box" role="alert">
+              {{ message }}
+              @if (errorCode()) {
+                <small dir="ltr">(error code: {{ errorCode() }})</small>
+              }
+            </p>
+          }
+
+          @if (!auth.isLoggedIn()) {
+            <p class="hint">يلزم تسجيل الدخول لإرسال التقييم. سننقلك إلى صفحة الدخول ثم نعيدك إلى هنا بما كتبته.</p>
           }
 
           <div class="foot">
