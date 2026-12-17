@@ -9,6 +9,6 @@ export class Reviews {
   private http = inject(HttpClient);
 
   add(body: ReviewRequest) {
-    return this.http.post<ApiResponse<unknown>>(`${environment.mainApiUrl}/Review/AddReview`, body);
+        return this.http.post<ApiResponse<unknown>>(`${environment.mainApiUrl}/Review/Review`, body);
   }
 }
