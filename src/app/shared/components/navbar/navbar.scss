@@ -217,9 +217,12 @@
   .navbar__user-info { display: none; }
 }
 
-// Smaller laptops: logo only, and tighter spacing
-@media (max-width: 1239px) {
+// Smaller laptops: the links need the room, so only the logo is shown (no text under it)
+@media (min-width: 1081px) and (max-width: 1239px) {
   .brand__text { display: none; }
+}
+
+@media (max-width: 1239px) {
   .navbar__inner { gap: 24px; }
   .navbar__links { gap: 12px; font-size: 13px; }
 }
@@ -261,8 +264,12 @@
   }
 }
 
+// Phones: everything is a bit smaller so the two lines under the logo still fit next to the buttons
 @media (max-width: 560px) {
+  .navbar__inner { padding: 8px 12px; }
   .navbar__login { padding: 7px 10px; font-size: 12px; gap: 6px; }
   .navbar__login-icon { display: none; }
-  .brand__logo { height: 42px; }
+  .brand__logo { height: 36px; }
+  .brand__text { line-height: 1.3; }
+  .brand__text small { font-size: 9px; }
 }
