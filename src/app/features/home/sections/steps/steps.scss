@@ -1,6 +1,6 @@
 .steps {
   padding: 48px 0;
-  background: #fff;
+  background: var(--color-band);
   border-block: 1px solid var(--color-border);
 
   &__wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
@@ -33,14 +33,16 @@
 .step {
   --tone-bg: #e4f0fb;
   --tone-fg: #2c6fb0;
+  --tone-line: #2c6fb0;   // the border colour when the card is hovered
   padding: 18px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 14px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 
-  &--violet { --tone-bg: #ece8fb; --tone-fg: #6a4fc4; }
-  &--orange { --tone-bg: #fdeede; --tone-fg: #c8741a; }
-  &--teal { --tone-bg: #0e5a6f; --tone-fg: #fff; }
+  &--violet { --tone-bg: #ece8fb; --tone-fg: #6a4fc4; --tone-line: #6a4fc4; }
+  &--orange { --tone-bg: #fdeede; --tone-fg: #c8741a; --tone-line: #c8741a; }
+  &--teal { --tone-bg: #0e5a6f; --tone-fg: #fff; --tone-line: #0e5a6f; }
 
   &__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 
@@ -51,6 +53,7 @@
     color: var(--tone-fg);
     background: var(--tone-bg);
     border-radius: 999px;
+    transition: transform 0.25s ease;
   }
 
   &__icon {
@@ -61,7 +64,22 @@
     color: var(--tone-fg);
     background: var(--tone-bg);
     border-radius: 10px;
+    transition: transform 0.3s ease;
   }
+
+  // small animation when the mouse is over a step (or a finger is pressing it)
+  &:hover,
+  &:active {
+    transform: translateY(-6px);
+    border-color: var(--tone-line);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+  }
+
+  &:hover &__icon,
+  &:active &__icon { transform: scale(1.14) rotate(-8deg); }
+
+  &:hover &__badge,
+  &:active &__badge { transform: scale(1.08); }
 
   h3 { margin-bottom: 8px; font-size: 14px; font-weight: 700; }
   p { font-size: 12px; line-height: 1.9; color: var(--color-muted); }
@@ -69,3 +87,16 @@
 
 @media (max-width: 960px) { .steps__grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 540px) { .steps__grid { grid-template-columns: 1fr; } .steps__head h2 { font-size: 21px; } }
+
+// people who asked their device for less motion get no animation
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .step__icon,
+  .step__badge { transition: none; }
+  .step:hover,
+  .step:active,
+  .step:hover .step__icon,
+  .step:active .step__icon,
+  .step:hover .step__badge,
+  .step:active .step__badge { transform: none; }
+}

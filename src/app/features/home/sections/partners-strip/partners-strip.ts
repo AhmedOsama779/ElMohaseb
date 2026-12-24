@@ -19,6 +19,8 @@ export class PartnersStrip {
   perView = signal(this.calcPerView());   // how many cards fit on screen
   page = signal(0);
   paused = signal(false);                 // true while the mouse is over the strip
+  dragging = signal(false);               // true while a finger or the mouse is dragging the strip
+  dragX = signal(0);                      // how far it has been dragged, in pixels
   brokenLogos = signal<number[]>([]);     // clients whose logo failed to load
 
   canSlide = computed(() => this.clients().length > this.perView());
@@ -30,8 +32,13 @@ export class PartnersStrip {
     Math.min(this.page() * this.perView(), Math.max(0, this.clients().length - this.perView()))
   );
   // The page is right-to-left, so a positive shift reveals the next cards on the left
-  trackTransform = computed(() => `translateX(${this.offset() * (100 / this.perView())}%)`);
+  trackTransform = computed(() => {
+    const base = this.offset() * (100 / this.perView());
+    return this.dragX() ? `translateX(calc(${base}% + ${this.dragX()}px))` : `translateX(${base}%)`;
+  });
 
+  private pressed = false;
+  private startX = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
   private reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -50,6 +57,40 @@ export class PartnersStrip {
   goTo(index: number) {
     this.page.set(index);
     this.startTimer();
+  }
+
+  // ---------- dragging with a finger or the mouse ----------
+  onPointerDown(event: PointerEvent) {
+    if (!this.canSlide() || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    this.pressed = true;
+    this.startX = event.clientX;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  }
+
+  onPointerMove(event: PointerEvent) {
+    if (!this.pressed) return;
+    let dx = event.clientX - this.startX;
+    if (!this.dragging() && Math.abs(dx) < 6) return;   // a tiny movement is not a drag
+    this.dragging.set(true);
+    // The page is right-to-left: dragging to the right shows the NEXT cards.
+    // Past the first or last cards the strip resists, so it feels like a real edge.
+    const atLast = this.page() === this.pages() - 1;
+    const atFirst = this.page() === 0;
+    if ((dx > 0 && atLast) || (dx < 0 && atFirst)) dx *= 0.3;
+    this.dragX.set(dx);
+  }
+
+  onPointerUp(event: PointerEvent) {
+    if (!this.pressed) return;
+    this.pressed = false;
+    const dx = event.clientX - this.startX;
+    const width = (event.currentTarget as HTMLElement).clientWidth;
+    const limit = Math.max(40, width * 0.12);   // how far you must drag to change cards
+    this.dragging.set(false);
+    this.dragX.set(0);
+    if (dx > limit) this.advance();
+    else if (dx < -limit) this.page.update(p => (p - 1 + this.pages()) % this.pages());
+    this.startTimer();   // the automatic sliding starts counting again from zero
   }
 
   onResize() {
@@ -73,7 +114,7 @@ export class PartnersStrip {
     this.stopTimer();
     if (this.reduceMotion) return;
     this.timer = setInterval(() => {
-      if (!this.paused() && this.canSlide()) this.advance();
+      if (!this.paused() && !this.dragging() && this.canSlide()) this.advance();
     }, AUTOPLAY_MS);
   }
 

@@ -106,7 +106,7 @@
     background: #dff0f5;
     border-radius: 8px;
 
-    img { width: 100%; height: 100%; object-fit: cover; }
+    img { width: 100%; height: 100%; object-fit: contain; padding: 5px; box-sizing: border-box; }
   }
 
   &--top &__icon { width: 44px; height: 44px; border-radius: 10px; }
@@ -139,15 +139,20 @@
   border: 1px solid var(--color-border);
   border-radius: 12px;
 
-  &__img {
+  // a small icon box, like the one of the categories (an icon is shown whole, never cropped like a photo)
+  &__icon {
+    display: grid;
     flex-shrink: 0;
-    width: 92px;
-    height: 68px;
-    overflow: hidden;
-    background: #e6eef1;
-    border-radius: 8px;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 8px;
+    box-sizing: border-box;
+    color: var(--color-primary);
+    background: #dff0f5;
+    border-radius: 12px;
 
-    img { width: 100%; height: 100%; object-fit: cover; }
+    img { width: 100%; height: 100%; object-fit: contain; }
   }
 
   &__text {
@@ -193,5 +198,5 @@
 @media (max-width: 640px) {
   .dir__head h2 { font-size: 24px; }
   .node { margin-inline-start: calc(var(--depth, 0) * 12px); }
-  .svc { flex-wrap: wrap; &__text { flex-basis: calc(100% - 110px); } &__action { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; } }
+  .svc { flex-wrap: wrap; &__text { flex-basis: calc(100% - 70px); } &__action { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; } }
 }

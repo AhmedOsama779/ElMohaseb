@@ -1,10 +1,10 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { CatalogNode } from '../../../../core/models/catalog.models';
 import { Auth } from '../../../../core/services/auth';
 import { CatalogStore } from '../../../../core/services/catalog-store';
+import { LoginPrompt } from '../../../../core/services/login-prompt';
 
 // One visible line of the directory: a category or a service, and how deep it is in the tree
 interface Row {
@@ -23,9 +23,10 @@ interface Row {
 export class ServicesDirectory {
   store = inject(CatalogStore);
   auth = inject(Auth);
-  private router = inject(Router);
+  private loginPrompt = inject(LoginPrompt);
 
   expanded = signal<ReadonlySet<number>>(new Set());
+  brokenIcons = signal<number[]>([]);   // service icons that failed to load
   private started = false;
 
   // Flat list of what is visible right now: children only appear under open categories
@@ -57,20 +58,14 @@ export class ServicesDirectory {
   }
 
   toggle(id: number) {
-    if (!this.auth.isLoggedIn()) {
-      this.goToLogin();
-      return;
-    }
+    if (!this.askToLogin()) return;
     const next = new Set(this.expanded());
     if (!next.delete(id)) next.add(id);
     this.expanded.set(next);
   }
 
   expandAll() {
-    if (!this.auth.isLoggedIn()) {
-      this.goToLogin();
-      return;
-    }
+    if (!this.askToLogin()) return;
 
     const ids = new Set<number>();
     const walk = (nodes: CatalogNode[]) => {
@@ -86,9 +81,12 @@ export class ServicesDirectory {
   }
 
   // Without an account we don't know the visitor's country, so the services (and their prices) stay hidden:
-  // send them to the login page and bring them back to this section afterwards
-  private goToLogin() {
-    this.router.navigate(['/login'], { queryParams: { returnUrl: '/home#services' } });
+  // a pop-up asks them to log in, and after logging in they come back to this section
+  private askToLogin(): boolean {
+    return this.loginPrompt.require({
+      returnUrl: '/home#services',
+      message: 'يلزم تسجيل الدخول لعرض الخدمات التفصيلية وأسعارها.',
+    });
   }
 
   collapseAll() {
@@ -99,6 +97,15 @@ export class ServicesDirectory {
   // (for example http://localhost:5148), which does not work on the visitor's computer
   iconSrc(node: CatalogNode): string {
     return `${environment.mainApiUrl}/CategoryService/${node.id}/icon`;
+  }
+
+  // A service shows its icon when it has one that loads, otherwise a plain default icon
+  hasIcon(node: CatalogNode): boolean {
+    return !!node.iconUrl && !this.brokenIcons().includes(node.id);
+  }
+
+  markIconBroken(id: number) {
+    this.brokenIcons.update(list => [...list, id]);
   }
 
   hideImage(event: Event) {

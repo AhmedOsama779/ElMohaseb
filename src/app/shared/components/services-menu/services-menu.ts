@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { CatalogNode } from '../../../core/models/catalog.models';
 import { Auth } from '../../../core/services/auth';
 import { CatalogStore } from '../../../core/services/catalog-store';
+import { LoginPrompt } from '../../../core/services/login-prompt';
 
 interface MenuRow {
   node: CatalogNode;
@@ -23,6 +24,7 @@ export class ServicesMenu {
   store = inject(CatalogStore);
   auth = inject(Auth);
   private router = inject(Router);
+  private loginPrompt = inject(LoginPrompt);
 
   // Tells the navbar to close the menu
   picked = output<void>();
@@ -47,9 +49,12 @@ export class ServicesMenu {
 
   toggle(id: number) {
     if (!this.auth.isLoggedIn()) {
-      // Without an account we don't know the visitor's country: ask them to log in first
+      // Without an account we don't know the visitor's country: close the list and ask them to log in
       this.picked.emit();
-      this.router.navigate(['/login'], { queryParams: { returnUrl: '/home#services' } });
+      this.loginPrompt.require({
+        returnUrl: '/home#services',
+        message: 'يلزم تسجيل الدخول لعرض الخدمات التفصيلية وأسعارها.',
+      });
       return;
     }
     const next = new Set(this.expanded());

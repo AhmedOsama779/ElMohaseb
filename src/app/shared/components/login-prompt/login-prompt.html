@@ -1,0 +1,22 @@
+@if (prompt.isOpen()) {
+  <div class="lp" (click)="onBackdrop($event)">
+    <div #box class="lp__box" role="dialog" aria-modal="true" aria-labelledby="lp-title" aria-describedby="lp-text">
+
+      <button type="button" class="lp__close" (click)="prompt.close()" aria-label="إغلاق">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+
+      <span class="lp__icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>
+      </span>
+
+      <h2 id="lp-title">برجاء تسجيل الدخول</h2>
+      <p id="lp-text">{{ prompt.message() }}</p>
+
+      <div class="lp__actions">
+        <button #primary type="button" class="lp__btn lp__btn--primary" (click)="prompt.goToLogin()">تسجيل الدخول</button>
+        <button type="button" class="lp__btn" (click)="prompt.close()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+}

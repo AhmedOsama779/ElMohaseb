@@ -13,6 +13,11 @@
 
       <div
         class="slider"
+        [class.dragging]="dragging()"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerUp($event)"
         (mouseenter)="paused.set(true)"
         (mouseleave)="paused.set(false)"
         (focusin)="paused.set(true)"

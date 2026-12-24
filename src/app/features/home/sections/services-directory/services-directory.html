@@ -56,9 +56,11 @@
               </button>
             } @else {
               <article class="svc">
-                <div class="svc__img">
-                  @if (row.node.iconUrl) {
-                    <img [src]="iconSrc(row.node)" [alt]="row.node.name" loading="lazy" (error)="hideImage($event)" />
+                <div class="svc__icon">
+                  @if (hasIcon(row.node)) {
+                    <img [src]="iconSrc(row.node)" alt="" loading="lazy" (error)="markIconBroken(row.node.id)" />
+                  } @else {
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
                   }
                 </div>
                 <div class="svc__text">
@@ -68,7 +70,7 @@
                   }
                 </div>
                 <div class="svc__action">
-                     @if (row.node.price != null) {
+                  @if (row.node.price != null) {
                     <span class="svc__label">السعر التقديري</span>
                     <span class="svc__price">{{ row.node.price | number: '1.0-2' }} {{ row.node.currency }}</span>
                   }

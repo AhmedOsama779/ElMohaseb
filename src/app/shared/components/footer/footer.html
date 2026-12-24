@@ -28,7 +28,13 @@
       <h3>روابط المنصة</h3>
       <ul>
         <li><a routerLink="/home">الرئيسية</a></li>
-        <li><a routerLink="/orders">طلباتي ومتابعة المعاملات</a></li>
+        <li>
+          @if (auth.isLoggedIn()) {
+            <a routerLink="/orders">طلباتي ومتابعة المعاملات</a>
+          } @else {
+            <button type="button" class="footer__link" (click)="askToLogin()">طلباتي ومتابعة المعاملات</button>
+          }
+        </li>
         <li><a routerLink="/about">تواصل معنا</a></li>
       </ul>
     </div>

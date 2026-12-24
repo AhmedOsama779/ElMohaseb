@@ -21,10 +21,12 @@
     border-radius: 999px;
   }
 
-  &__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; }
+  // centred rows: one branch sits in the middle, more branches fill the row from the right, and extra rows stay centred
+  &__grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 }
 
 .branch {
+  flex: 0 1 360px;   // a card is 360px wide, and shrinks on small screens
   min-width: 0;
   display: flex;
   flex-direction: column;

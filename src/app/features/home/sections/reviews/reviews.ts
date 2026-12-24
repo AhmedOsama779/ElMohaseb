@@ -1,11 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { ReviewRequest } from '../../../../core/models/catalog.models';
 import { Auth } from '../../../../core/services/auth';
 import { CatalogStore } from '../../../../core/services/catalog-store';
 import { ContactStore } from '../../../../core/services/contact-store';
+import { LoginPrompt } from '../../../../core/services/login-prompt';
 import { Reviews } from '../../../../core/services/reviews';
 
 // What the visitor wrote is kept here while they log in, then put back in the form
@@ -19,7 +19,7 @@ const DRAFT_KEY = 'reviewDraft';
 })
 export class ReviewsSection {
   auth = inject(Auth);
-  private router = inject(Router);
+  private loginPrompt = inject(LoginPrompt);
   private fb = inject(FormBuilder);
   private reviewsApi = inject(Reviews);
   private catalog = inject(CatalogStore);
@@ -76,10 +76,10 @@ export class ReviewsSection {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.rate() < 0.5 || this.sending()) return;
 
-    // Only logged-in users can send a review: keep what they wrote and send them to the login page
+    // Only logged-in users can send a review: keep what they wrote and ask them to log in with a pop-up
     if (!this.auth.isLoggedIn()) {
       this.saveDraft();
-      this.router.navigate(['/login'], { queryParams: { returnUrl: '/home#reviews' } });
+      this.loginPrompt.require({ returnUrl: '/home#reviews', message: 'يلزم تسجيل الدخول لإرسال تقييمك. سنحتفظ بما كتبته حتى تعود.' });
       return;
     }
 

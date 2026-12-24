@@ -1,8 +1,9 @@
 :root {
   --color-primary: #0e5a6f;
-  --color-bg: #f7f9fb;
-  --color-surface: #ffffff;
-  --color-border: #dcdfe3;
+  --color-bg: #eaeff2;          // the page behind everything: a soft cool grey (was almost white)
+  --color-surface: #f8fafb;     // cards, the navbar and the fields: off-white instead of pure white
+  --color-band: #f3f6f8;        // the wide sections that alternate with the page colour
+  --color-border: #d5dce2;
   --color-text: #1a1a1a;
   --color-muted: #6b7280;
   --radius: 8px;

@@ -1,0 +1,87 @@
+// the dark layer over the page, with the box in the middle
+.lp {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;            // above the navbar and the WhatsApp button
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  animation: lp-fade 0.18s ease;
+
+  &__box {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    padding: 32px 24px 24px;
+    text-align: center;
+    background: var(--color-surface, #fff);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+    animation: lp-pop 0.2s ease;
+  }
+
+  &__close {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-start: 12px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--color-muted);
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover { background: var(--color-bg); }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 16px;
+    color: var(--color-primary);
+    background: #dff0f5;
+    border-radius: 50%;
+  }
+
+  h2 { margin-bottom: 8px; font-size: 20px; font-weight: 700; }
+  p { margin-bottom: 24px; font-size: 13px; line-height: 1.9; color: var(--color-muted); }
+
+  &__actions { display: flex; flex-direction: column; gap: 10px; }
+
+  &__btn {
+    padding: 11px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text);
+    background: var(--color-surface, #fff);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    cursor: pointer;
+
+    &:hover { background: var(--color-bg); }
+    &:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+    &--primary {
+      color: #fff;
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+
+      &:hover { background: var(--color-primary); filter: brightness(1.12); }
+    }
+  }
+}
+
+@keyframes lp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp-pop { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp, .lp__box { animation: none; }
+}
